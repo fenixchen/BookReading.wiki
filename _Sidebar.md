@@ -5,6 +5,6 @@
 
 # 文档编写
 
-- [Latex Equation]
+- [Latex](Latex.md)
 
   
