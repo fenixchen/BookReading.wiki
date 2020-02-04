@@ -3,6 +3,7 @@
 - 一份不太剪短的Latex介绍
 - 排版系统
 - http://www.mohu.org/info/lshort-cn.pdf
+- [pdf](lshort-cn.pdf)
 
 # 第一章. 基础知识
 
