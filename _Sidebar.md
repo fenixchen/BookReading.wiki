@@ -1,10 +1,10 @@
 # ESP32
 
-- [DataSheet](DataSheet.md)
+- [DataSheet](DataSheet)
 - [CodeReview]()
 
 # 文档编写
 
-- [Latex](Latex.md)
+- [Latex](Latex)
 
   

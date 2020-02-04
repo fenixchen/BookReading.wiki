@@ -197,3 +197,101 @@ Well, and here begins my lovely article.
   $\forall x \in \mathbf{R}:
   \qquad x^{2} \geq 0$
 
+## 分组
+
+- 使用{}将符号分组
+- `$a^x+y \neq a^{x+y}$`
+- $a^x+y \neq a^{x+y}$
+
+## 希腊字母
+
+$\alpha$, $\beta$, $\gamma$
+
+$\Alpha$, $\Beta$, $\Gamma$
+
+$\pi$, $\phi$, $\Omega$
+
+## 指数与下标
+
+- 下标: $a_{1}$
+- 指数$x^{2 + 3}$
+- $\neq$
+
+## 平方根
+
+- `$\sqrt{x+y}$`
+
+$\sqrt{x+y}$
+
+`$\sqrt{x^2 + \sqrt{y_1^{3}}}$`
+
+$\sqrt{x^2 + \sqrt{y_1^{3}}}$
+
+$\sqrt[2]{3}$
+
+$\overline{\alpha}$
+
+$\underline{a^2}$
+
+$\underbrace{a + b + \cdots + z}_{26}$
+
+$f(x) = x^2 \qquad f'(x) = 2x$
+
+$\vec a \qquad \overrightarrow{ABC}$
+
+$f(x) = c \cdot b \cdot c$
+
+$\ln(x) * \sin(b + c)$
+
+$\frac{a}{b}$
+
+$lim_{x \rightarrow 0}\frac{\sin(x)}{x} = 1$
+
+${n \choose k}$
+
+$x \atop b $
+
+$\int f(x) \stackrel{!}{=} 1$
+
+$\sum_{i=1}^{n}\int _{0}^{\frac{\pi}{2}}\sqrt{x}dx$
+
+$\prod_\epsilon$
+
+$1 + (\frac{1}{1 - x^2})^3$
+
+$\big( (x + 1)(x - 2)\big)$
+$$
+\mathbf(X) = \left( \begin{array}{ccc}
+x_11 & x_12 \\
+x_21 & x_22 \\
+\end{array} \right)
+$$
+
+$$
+y = \left\{ \begin{array}{ll}
+a & \textrm{if $d > c$} \\
+b & \textrm{if $c > $d} \\
+\end{array} \right.
+$$
+
+$$
+\left(\begin{array}{c|c}
+1 & 2 \\
+\hline
+3 & 4
+\end{array}\right)
+$$
+
+$$
+\begin{eqnarray}
+f(x) & = & \cos x \\
+f’(x) & = & -\sin x \\
+\int_{0}^{x} f(y)dy &
+= & \sin x
+\end{eqnarray}
+$$
+
+
+
+
+

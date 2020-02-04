@@ -24,7 +24,7 @@
 ## 蓝牙特性
 
 http://www.baluntek.com/news/news.asp?pk=146
-
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
 - 蓝牙4.2(BR/EDR + BLE)
 - Class-1/2/3
   - class 1: 100mW, 10m-100m
