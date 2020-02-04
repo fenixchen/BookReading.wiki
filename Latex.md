@@ -133,5 +133,67 @@ Well, and here begins my lovely article.
 
 # 第二章. 文档排版
 
+## 断行
 
+- `\\ or \newline` - 断行
+- `\\*` - 另起一行, 禁止分页
+- `\newpage`: 断行, 禁止分页
+
+## 断字
+
+- `\hyphenation{word list}`
+- `\mbox{text}`
+
+## 标题
+
+- `\section{...}`
+- `\subsection{...}`
+
+# 第三章. 数学公式
+
+公式必须置于下面几个模式中间
+
+- `\(和\)`
+- `$和$`
+- `\begin{math}和\end{math}`
+
+## 显示式样
+
+- 较大的数学式子，最好的方法是使用显示式样来排版
+
+- `放置于 \[ 和 \] 或 \begin{displaymath} 和 \end{displaymath} `之间
+
+- 添加编号equation
+
+   
+
+  ```latex
+  $c^{2}=a^{2}+b^{2}$
+  ```
+
+  $c^{2}=a^{2}+b^{2}$
+
+  ```latex
+  $\epsilon > 0$
+  ```
+
+  $\epsilon > 0$
+
+  ```latex
+  $\lim_{n \to \infty}
+  \sum_{k=1}^n \frac{1}{k^2}
+  = \frac{\pi^2}{6}$
+  ```
+
+  $\lim_{n \to \infty}
+  \sum_{k=1}^n \frac{1}{k^2}
+  = \frac{\pi^2}{6}$
+
+  ```latex
+  \forall x \in \mathbf{R}:
+  \qquad x^{2} \geq 0
+  ```
+
+  $\forall x \in \mathbf{R}:
+  \qquad x^{2} \geq 0$
 
