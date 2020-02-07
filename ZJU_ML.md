@@ -553,3 +553,422 @@ $$
 - 验证集(Validation Set)
 
 要打乱所有数据集
+
+## 参数设置
+
+1. 随机梯度下降(Stochastic Gradient  Ascent)
+
+- 输入一批样本, 求出这一堆样本(mini-Batch)的平均梯度, 然后根据平均值改变参数
+
+- 一般batch数量为50-200
+  - 分batch
+  - 循环迭代
+    - 得到batch_x[batch_size], batch_y[batch_size]
+    - nn_forward(batch_x, batch_y)
+      - cost = 1/2 * (y - Y)^2
+    - nn_backpropgation(batch_y)
+      - w_grad[] = nn.a[]/m
+      - b_grad[] = nn.theta/m
+    - nn_apply_gradient(nn)
+
+## 激活函数
+
+- sigmoid
+- tanh
+
+## 训练数据初始化
+
+### 均值和方差的归一化
+
+$$
+newX = \dfrac{X - mean(X)}{std(X)}
+$$
+
+### (W, b)的初始化
+
+**梯度消失现象**: 如果$W^TX + b$一开始很大或者很小, 梯度将趋近于0, 反向传播的梯度也趋近于0, 导致训练缓慢
+
+ 一开始让$W^TX + b$刚开始取0附近
+
+初始化的有效方法
+
+d = (W, b)所在层的神经元个数
+
+(W, b)初始化从区间$(-\dfrac{1}{\sqrt d}, \dfrac{1}{\sqrt d})$均匀随机取值
+
+X服从(0, 1)的正态分布, (W, b)是均匀分布, 则$W^TX + b$是均值为0, 方差为1/3的正太分布
+
+非线性函数在(-1/3, 1/3)这一段梯度较大
+
+## Batch Normalization
+
+希望每一层获得的值在0附近, 那么我们在每一层的值做基于均值和方差的归一化
+$$
+\begin{aligned}
+&\mu_B    \leftarrow \frac{1}{m}\sum_{i=1}^mx_i \qquad //mini-batch\,mean\\
+&\sigma_B^2 \leftarrow \frac{1}{m}\sum_{i=1}^m {(x_i - \mu_B)^2} \qquad 
+// mini-batch\,variance\\
+&\hat{x_i} \leftarrow \dfrac{x_i - \mu_B }{\sqrt{\sigma }} \qquad // normalize\\
+&y_i \leftarrow \gamma \hat x_i + \beta \equiv BN_{\gamma,\beta}(X_i) //scale \, and \, shift
+\end{aligned}
+$$
+针对每一次数据做均值和方差
+
+缺点: 大多数数据在线性范围类, 分类效果不好
+
+所以用gamma和beta来缩放, 防止过于线性化, gamma和beta作为训练的参数
+
+后向传播做gamma和beta的偏导
+
+## 目标函数的选择
+
+1. ### 可加正则项(Regulation Term)
+
+   $$
+   L(W) = F(W) + R(W)
+   = 1/2 * (\sum_{i=1}^{batch_size}||y_i - Yi|| + \beta\sum_k\sum_lW_{k,l}^2)
+   $$
+
+   
+
+2. ### 分类问题
+
+   - SoftMax
+     $$
+     q_i = \dfrac{e^{z_i}}{\sum_{j=1}^N{e^{z_j}}}
+     $$
+     
+
+   - Cross_Entropy
+     $$
+     定义目标函数E=-\sum_{i=1}^np_i\cdot log(q_i)
+     $$
+     
+
+## 参数更新策略
+
+### SGD的问题
+
+-  (W,b)的每隔分类梯度绝对值有大有小, 一些情况下, 优化路径会变成Z字形状
+- 过于随机, 上次和下次用的Batch完全不同, 造成优化的方向随机
+
+解决各个方向梯度不一致的问题
+
+### AdaGrad
+
+- 每一个梯度做均值
+- 长期以来所有梯度求均值
+- 越来越大, 造成前面lr大, 后面小
+
+### RMSProp
+
+- 添加一个$\rho$, 确定以前和现在梯度的比例
+
+解决梯度随机性问题
+
+## Momentum
+
+前一次计算结果影响后面的方向
+
+同时两个问题
+
+### Adam
+
+- 规整梯度分量
+- 梯度下降方向相对平滑
+- 增加$\rho_1 = 0.9, \rho_2 = 0.999$
+
+## 总结
+
+	- BN比较好用, SGD即可
+	- 不用BN, 要变其他参数
+	- AdaGrad, RMSProp, Adam后期比较慢, 可以采取提高学习率的方法来补偿
+
+# 二十六.深度学习_.数据库准备
+
+深度学习是大数据场景下最好的方法
+
+## 多层神经网络的优势:
+
+- 基本单元简单, 容易扩展
+- 训练测试并行性好
+- 来源于人脑仿生, 多个学科都有兴趣
+
+## 多层神经网络劣势:
+
+- 数学不漂亮, 只能局部极值
+- 不可解释, 参数与实际任务关联性模糊
+- 可调整的参数很多
+- 训练复杂的网络, 需要大量的训练样本
+
+## 数据库介绍
+
+Mnist: 手写数字数据库(LeCun)
+
+- 0-9
+- 60000训练,
+- 10000测试
+- 28x28黑白图像
+
+ImageNet:(Fei-fei Li)
+
+- 1000类, 100万张(2009), 目前2W类, 1000W张图片
+- 正常图片大小, 像素几百x几百
+- WORDNET结构, 拥有多个Node,  一个Node至少有500个对应物体\
+  - 动物节点->猫狗->xxx
+- 多个人 人工分类
+
+# 二十七.深度学习_自编码器
+
+Auto Encoder
+
+沉寂期
+
+- 小规模数据集比起SVM没有优势
+
+- SVM理论比较完备
+
+三个人
+
+- Yann LeCun
+- Geoffrey Hinton
+- Yoshua Bengio
+
+2006年深度学习七十年, Hinton在Science发文, 提出自动编码机(Auto-Encoder)的方法, 部分解决网络参数初始化的问题
+
+自编码器:解决(W, b)参数初始化问题, 比如训练网络
+
+X->Layer1->Layer2->Layer3->....LayerN->Y
+
+先训练这个网络X->Layer1->X
+
+比如X是[6, 1]的输入, Layer1为3个神经元, 输出为 (6,1)的输出, 输出也为X 
+
+然后训练这个网络, 得到W1 = 6 x 3, b1 = 3, W2 = 3 x 6, B2 = 6
+
+训练完成后, 只需要W1, B1 , 丢弃掉W2, B2, 说明W1, B1保留了X的主要功能, 通过W2和B2可以恢复回来
+
+训练好第一层以后, 固定第一层, 同样的方法训练第二层的W2, B2
+
+训练完成后, W1, B1, W2, B2...就是W,B初始值
+
+最后用BP对网络进行微调
+
+# 二十八.深度学习_卷积神经网络(LeNet)
+
+Convolutional Neural Network
+
+一句话讲: **由手工设计卷积核变成自动学习卷积核**
+
+傅里叶变换$F(j\omega) = \int_{-\infty}^{+\infty}f(t)e^{-j\omega t} dt$
+
+$e^{-j\omega t}$就是卷积核, 作用就是乘起来然后相加
+
+图像处理常用的卷积核 - 人为设计
+
+- Gabor Transform
+
+卷积神经网络使用大量样本学习卷积核
+
+## 术语定义
+
+32x32x3图像
+
+- Width(32)
+- Height(32)
+- Channel(3)
+
+Tensor: 高维长方体的数据
+
+卷积核(Convolution Kernel): 5x5x3(weight x height x channel)
+
+特征图(Feature Map): 经过卷积后的结果
+
+X1 X2 X3
+
+X4 X5 X6  x    [[W1, W2], [W3, W4]] + [b1, b2, b3, b4]
+
+X7 X8 X9     
+
+Stride: 步长
+
+图像:[5,5], 卷积 [2,2], 步长[1,1], 特征图[4,4]
+
+图像:[5,5], 卷积 [2,2], 步长[2,2], 特征图[2, 2]
+
+图像:[M,N], 卷积 [m,n], 步长[u,v], 特征图[?, ?]
+
+## 特征图长宽计算
+
+$$
+\begin{align}
+&点_1: 1 \sim m \\
+&点_2: 1 + u \sim m + u \\
+&点_k: 1 + (k - 1)u \sim m + (k - 1)u \\
+&m + (k - 1)u \leq M \\
+&则 k <= \dfrac{M - m}{u} + 1
+\end{align}
+$$
+
+特征图大小(K, L)
+$$
+\begin{align}
+&K = \dfrac{M - m}{u} + 1 \\
+&L = \dfrac{N - n}{v} + 1 \\
+\end{align}
+$$
+会导致部分数没有参加运算, 加入Padding补零
+
+## Padding
+
+[5,5]添加padding[1,1], 然后卷积[2,2], stride=2, 结果为[3,3]
+
+Stride=1, 最多Padding为7 x  7
+
+[32,32] * [5,5], stride=1, 
+
+特征图: (32 - 5) / 1 + 1 = 28
+
+## 多个卷积核
+
+- 使用6个卷积核, 产生6个特征图
+- 六个特征图, [28, 28, 6]
+- 要学习的参数
+  - 5 x 5 x 3 = 75(每隔卷积核 )
+  - 6 x 75 = 450个参数
+  - 每隔卷积有一个偏置
+
+## 共享权重(Weight Sharing)
+
+相当于多层神经网络, 共享权重
+
+![image-20200207201230950](ZJU_ML.assets/image-20200207201230950.png)
+
+![image-20200207201248322](ZJU_ML.assets/image-20200207201248322.png)
+
+
+
+## LeNet结构
+
+![img](ZJU_ML.assets/1351564-20180827204056354-1429986291.png)
+
+1. 输入数据: 32 x 32 x 1图像
+
+2. 第一层卷积层: 6个5x5x1卷积, 得到6个28x28的特征图
+
+   (32 - 5) / 1 + 1 = 28
+
+   参数个数: (5 x 5 + 1) x 6 = 156
+
+3. 第二层SubSampling Layer: 将28x28的图每四个点抽样成一个点, 输出14x14的特征图
+
+   参数个数:  0
+
+4. 第三层卷积层: 16个5x5x6的卷积层, 输出16个10x10的特征图
+
+   参数个数: (5x5x6+1) x 16
+
+5. 第四层SubSampling Layer: 将10x10采样成5x5
+
+   参数个数: 0
+
+6. 第五层为全连接层: 输入: 5x5x16, 输出120
+
+   参数个数: (5  x 5 x 16 + 1)  x 120
+
+7. 第六层为全连接层: 输入120, 输出84
+
+   参数个数: (120 + 1)  x 84
+
+8. 第七层为全连接层: 输入84, 输出10
+
+   参数个数: (84 + 1)  x 10
+
+9. 输出结果在做SoftMax + Cross_Entropy
+
+10. 每一层后面都要做ReLU
+
+11. 主要的参数都在全连接层, 要加速要在卷积层;要减少Memory, 要优化全连接层
+
+# 二十九.深度学习_卷积神经网络(AlexNet)
+
+![img](ZJU_ML.assets/1351564-20180827231301025-1617508598.png)
+
+- 类似LeNet
+
+  ## 改进
+
+- 使用ReLU 替代sigmoid或tanh, 网络收敛速度更快. 神经元多的时候使用ReLU
+
+  - 每次激活的神经元较少, 收敛性更好
+  - 大于0的时候导数等于1, 避免了深层网络情况下sigmoid和tanh不能往前传的问题
+
+- 降采样操作改成池化(Pooling)
+
+  - LeNet是Average SubSampling, AlexNet使用Maximum SubSampling
+  - LeNet不重叠, AlexNet可以重叠
+  - LeNet, BP的时候, Average的时候, 除以个数, 往前传递
+  - AlexNet, 后向传播的时候, Max Polling, 只传梯度到最大值
+  - 为什么有效果
+    - 降采样 + 非线性操作
+    - Pooling后的参数值至于某一个有关, 每一层只有某些神经元被激活, 防止模型变化太大
+
+- 随机丢弃(DropOut)
+
+  - 随机的丢弃一定比例的神经元
+  - 每次训练的网络都不一样, 丢掉的神经元不一样
+  - 设定给一个$\rho$
+  - 保留$1-\rho$
+  - 测试流程要用完整的网络结构, 所有的(W, b)都要乘以$1-\rho$
+  - 能让不收敛的网络加快收敛, 每层只有某些神经元被激活
+  - 网络结构不确定,相当于同时训练一大堆网络, 最后再把结果平均
+
+- 增加训练样本
+
+  - 图片翻转
+  - 256x256的图片随机选取224x224的片段
+  - 还可以引入噪声, 120W张 -> 1亿张
+
+- 用GPU加速训练过程
+
+  - 2片GTX580加速
+  - 时间缩短数十倍
+
+- ImageNet中TOP1获得37.5%的错误率, 高过第二名8%
+
+  ## 层结构
+
+- Input: => 227x227x3
+
+- Conv1, 96个11x11 at stride=4, => 55 x 55 x 96
+
+- Max Pool1: 3x3, stride=4, => 27 x 27 x 96
+
+- Norm1, => 27 x 27 x 96
+
+- Conv2, 256个5x5, stride=1, pad=2, =>  27 x 27 x 256
+
+- Max Pool2: 3x3, stride=2, 13x13x256
+
+- Norm2 => 13x13x256
+
+- Conv3, 384 3x3, stride=1, pad=1, => 13 x 13 x 384
+
+- Conv4, 384 3x3, stride=1, pad=1, => 13 x 13 x 384
+
+- Conv5, 256 3x3, stride=1, pad=1, => 13 x 13 x 256
+
+- Max Pool3, 3x3, stride=2, =>6 x 6 x 256 = 9216
+
+- FC6, 9216 x 4096, => 4096
+
+- FC7, 4096 x 4096, => 4096
+
+- FC8, 4096 x 1000, => 1000
+
+- 大约 60million 个参数；
+
+- 使用 ReLU 作为激活函数。
+
+# 三十.深度学习\_编程工具_Caffe_TensorFlow
+
