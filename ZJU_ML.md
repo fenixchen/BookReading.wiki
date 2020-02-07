@@ -253,7 +253,7 @@ TN: 负样本识别为负样本
 - 面积作为标准
 - EER, 从1到1拉线, 是FP和FN相等时候的错误率, 表示系统性能
 
-![image-20200206103202425](%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0.assets/image-20200206103202425.png)
+![image-20200206103202425](ZJU_ML.assets/image-20200206103202425.png)
 
 # 十八.支持向量机_处理多类问题
 
@@ -315,7 +315,7 @@ $W_k$权重
 
 Multiple Layer Neural Network
 
-![image-20200206113416118](%E6%B5%99%E6%B1%9F%E5%A4%A7%E5%AD%A6%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0.assets/image-20200206113416118.png)
+![image-20200206113416118](ZJU_ML.assets/image-20200206113416118.png)
 $$
 \begin{aligned}
 &a_1 = W11 * x_1 + W12 * x_2 + b_1\\
@@ -528,11 +528,11 @@ $$
    \delta_j^{(m)}
    $$
 
-   4.  更新参数
+4. 更新参数
 
-       $W^{(新)} = W^{(旧)} - \alpha \cdot \dfrac{\partial E}{\partial w}|w^旧 $
+   $W^{(新)} = W^{(旧)} - \alpha \cdot \dfrac{\partial E}{\partial w}|w^旧 $
 
-      $b^{(新)} = b^{(旧)} - \alpha \cdot \dfrac{\partial E}{\partial b}|b^旧 $
+   $b^{(新)} = b^{(旧)} - \alpha \cdot \dfrac{\partial E}{\partial b}|b^旧 $
 
 # 二十五.人工神经网络_参数设置
 
