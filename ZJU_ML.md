@@ -638,8 +638,7 @@ $$
      q_i = \dfrac{e^{z_i}}{\sum_{j=1}^N{e^{z_j}}}
      $$
      
-
-   - Cross_Entropy
+- Cross_Entropy
      $$
      定义目标函数E=-\sum_{i=1}^np_i\cdot log(q_i)
      $$
@@ -971,4 +970,484 @@ Stride=1, 最多Padding为7 x  7
 - 使用 ReLU 作为激活函数。
 
 # 三十.深度学习\_编程工具_Caffe_TensorFlow
+
+- ## Caffe
+
+  - UC Berkeley
+  - Caffe2(Facebook)
+  - for CNN
+  - 适合工业
+  - 需要修改源码, 调整细节
+  - 三种方法
+    - 命令行接口
+      - 图片转换
+        - convert_imageset -resize_width=28 -resize_height=28 training.txt train_lmdb
+        - convert_imageset -resize_width=28 -resize_height=28 testing.txt testing_lmdb
+      - mnist_train_lmdb: 计算均值
+      - caffe_train --solver xxx.prototxt:训练
+      - lenet_solver.prototxt
+        - net: 设定net
+        - test_iter
+        - test_interval
+        - base_lr
+        - momentum: 0.0
+        - weight_decay
+        - lr_policy(gamma, power)
+        - display
+        - max iter
+        - snapshot: 每多少个保存一次
+        - snapshot_prefix
+        - solver_mode: GPU/CPU
+        - type:  RMSProp
+        - rms delay: 0.98
+      - lenet_train_test.prototxt
+        - layer
+          - name
+          - type: Convolution/Polling/SoftmaxWithLoss
+          - top/bottom
+          - param
+            - lr_mult
+          - convolution_param
+            - num_output
+            - kernel_size
+            - stride
+            - weight_filler
+            - bias_filter
+          - include
+            - phase: TRAIN
+    - Python接口
+    - Matlab接口
+
+- Torch -> PyTorch(Facebook)
+
+- Theano -> TensorFlow
+
+- Paddle
+
+- CNTK
+
+- MXNet
+
+# 三十一.深度学习_流行的网络结构
+
+## TOP5 错误率
+
+AlexNet: 8 layer, 16.4%
+
+VGG: 19 layer, 7.3%
+
+GoogleNet: 152 layers, 6.7%
+
+ResNet: 3.57%
+
+计算量和识别率的比较
+
+## VGGNet
+
+2个3x3的卷积叠加替代7x7, 
+
+- 大概可以替代7x7
+
+- 参数更少, 参数比例: 18:49
+- Reception Field
+
+## GoogLeNet
+
+- 22层
+- Inception结构: 1x1, 3x3, 5x5的小卷积核组合, 替代大卷积核
+- 500W参数
+- 6.7% TOP5 Error
+
+## ResNet
+
+- 152层
+- 3.57% TOP5 Error
+- 增加前向机制, 将前面的层获得的特征图作为监督项输入到后面层, 可以快速收敛
+- 训练浅层网络比深层网络好
+- 既然浅层网络比深层网络好, 直接把20层加到后面
+- 可以收敛的情况下, 越深的网络效果越好
+
+# 三十二. 深度学习_卷积神经网络的应用
+
+## 人脸识别
+
+- 4000人
+- 4000万张人脸
+- LFW数据集
+- DeepFace网络(97.52%)
+- DeepID网络(99.15%)
+- 真人识别的水平: 85%
+- LFW(0.992)
+- RK3288 20ms/帧
+- 更高的识别率
+  - 实际场景更高识别率
+  - 卷积用硬件实现
+
+## 身份证识别
+
+- WebFace数据集
+  - 一万个人
+  - 人脸检测->人脸关键点检测->对齐裁剪
+  - 检测到关键点后,使用相似变换矩阵将人脸与预定义的标准形状对齐
+- 网络结构:改进后的ResNet
+- 迁移学习
+  - 把一个Domain的知识迁移到另一个Domain
+  - 用外国人脸学习的经验在用亚洲人调优
+  - 用亚洲人的经验在用身份证调优
+  - 用AlexNet在水果识别上调优
+  - AlexNet作为特征提取器
+- 优化目标
+  - L = Ls +L_lamba
+  - 第一项是softmax  loss, 第二项是center loss
+- SGD
+- 应用
+  - NIR Face picture
+  - Face Detection
+  - Face Alignment
+  - Crop
+  - Feature Extractor(14 layer CNN)
+  - FC 160 -> ID verification
+  - RK3288实现
+- 人脸特征点检测
+  - 输出一张图片, 得到特征点对齐
+- 卷积神经网络压缩
+  - 小的卷积核
+  - 不重要的连接去掉
+  - 放到嵌入式系统中
+  - size减少8倍, FP介绍2%
+
+# 三十三. Alpha GO介绍
+
+https://github.com/Rochester-NRT/RocAlphaGo
+
+深度增强学习
+
+围棋规则
+
+中国规则
+
+1. 无气自提
+2. 竞争全局同形
+   - 每走一步, 必须与以前所有步的棋盘状态不一样
+3. 地大者胜
+   - 黑子要多7个字
+
+# 三十四.Alpha_GO_围棋有必胜策略的证明
+
+# 围棋有必胜策略
+
+博弈论: 任意有限步结束的零和博弈有必胜策略
+
+- 假设只有一步, 放上就赢, 或者放上就输, 有必赢策略
+- 假设对N步成立, 要证明对N+1步也成立
+  - 拆成N+1个N步的的游戏
+  - N+1个游戏都有必胜的策略
+    - 先走的胜, 我走
+    - 后走的胜, 我后走
+- 围棋是有限步的游戏
+  - 任何一个点只有3个状态
+  - 3 x 361中状态
+
+## 策梅洛定理
+
+在任何有限二人交替参与的没有运气成分的**完美信息**（perfect information）博弈中，要么有一方有必胜策略，要么双方有必不败策略（平局）。
+
+# 三十五. 增强学习(Q_Learning)
+
+Reinforcement Learning
+
+## 与监督学习的区别
+
+- 增强学习中数据没有标签, 只有奖励函数(Reward Function)
+- 训练数据不是现成给定的, 而是由行为(Action)获得
+  - 棋盘上的状态是由走的棋子确定
+  - 开车的行为感知数据
+- Action不仅影响后续训练数据获得, 也影响奖励函数
+- 训练目的
+  - 监督学习是学习一个映射
+  - 增强学习是状态->行为的映射
+    - 状态内部和外部的环境(汽车内部状态, 传感器获得的外部状态, 周围环境)
+    - 希望采取的行为(向左向右, 加速减速)
+    - 获取最大的奖励值(开车的目的)
+
+## 监督学习的方法来用于强化学习
+
+<<Reinforcement Learning an introduction>>
+
+深度学习+增强学习 玩游戏
+
+## 定义
+
+$R_t$: t时刻的奖励函数值(最后赢了为1, 否则为0)
+
+$S_t$: t时刻的状态(目前的棋盘状态)
+
+$A_t$: t时刻的行为(下一个子放的位置)
+
+# 假设
+
+1. 马尔科夫假设
+2. 下一个时刻的状态至于这一时刻状态以及这一时刻行为有关
+3. 下一个时刻奖励函数只与这一时候的状态和行为有关
+
+## MDP(Markov Decision Process)
+
+1.  t=0, 环境有个初始状态$S_0 = p(S_0)$
+
+   - 初始棋盘
+   - 初始停车位置
+
+2.  for t = 0:end
+
+   - 选择行为$a_t$
+   - 环境采样奖励函数: $r_t \sim R(. | S_t, a_t)$
+     - 状态 + 行为 得到 奖励函数
+   - 环境产生下一个状态$s_{t+1} \sim P(.|S_t, a_t)$
+   - 智能体获得奖励函数$r_t$和下一个状态$S_{t+1}$
+
+   我们需要学习一个策略Policy $\Pi^*$, 状态到行为的映射, 使得最大化积累的奖励
+
+## 待优化目标函数
+
+Gamma是一个衰减项, 1<gamma<1, 最前面的奖励最大
+$$
+G_t = R_{t+1} + \gamma R_{t+2} + ... = \sum_{k=0}^\infty\gamma^kR_{t+k+1}
+$$
+已知的函数
+$$
+R_s^a = E[R_{(t+1)|S_t = s, A_t = a}]
+$$
+求$\Pi(S_t, a_t) = P(A_t|S_t)$在$S_t$状态下$A_t$的取值
+
+根据决策机制(Policy), 获得路径
+
+$s_0, a_0, r_0, S_1, a_1, r_1, ...$
+
+- 估值函数
+
+  - 衡量某个状态最终获得多少累计奖励的函数
+
+  - $$
+    V^\pi(s) = E[\sum_{t\ge0}\gamma^tr_t|s_0=s, \pi]
+    $$
+
+  - 
+
+- Q函数
+
+  - 衡量某个状态下采取某个行为后, 最终能类似的奖励函数
+
+  - $$
+    Q^\pi(s) = E[\sum_{t\ge0}\gamma^tr_t|s_0=s,a_0=a,\pi]1
+    $$
+
+- 关系
+  $$
+  V^\pi(s) = \sum_{a\in A}P(a|s)Q^\pi(s, a)
+  $$
+  所有的a的变化加起来就是$V^\pi$
+
+$$
+V^\pi(S) = E_\pi()
+$$
+
+- 某些情况下选择一个随机的算法
+
+==TODO==
+
+- 使用DNN来模拟$Q^*(s, a; \theta) \approx Q^*(s, a)$
+- $\theta$是参数
+
+## 劣势
+
+- 状态数或者行为较多时, 难以收敛
+- Reward时最后, 不需要中间每一步计算
+
+# 三十六.增强学习_Policy_Gradient
+
+==TODO==
+
+# 三十七.增强学习_Alpha_GO
+
+==TODO==
+
+# 三十八.特征提取_主成分分析
+
+## 特征提取与特征选择(Feature Extraction and Selection)
+
+- 特征提取
+  - 主成分分析(Principle Component Analysis) - PCA
+  - 1947
+- 特征选择
+  - 自适应提升算法(AdaBoots)
+  - 1995
+
+## 特征选择问题
+
+- 有一串向量${X_1, X_2, \cdots, X_p}$
+
+- 其中$X_i = {X_{11}, X_{12}, \cdots, X_{1n}}$
+
+- 每一个$X_i$输入$C_1$或者$C_2$
+
+- 问题: N个维度有冗余
+- 如果从N个维度中选取M个维度(M < N), 使得识别率最高
+
+## 特征提取问题
+
+- N个维度${X_{i1}, X_{i2}, ..., X_{in}}$
+- 构造$f_1(X_{i1} \sim X_{in}),f_2(X_{i1} \sim X_{in}), \cdots, f_m(x_{i1} \sim x_{in})$
+- M  < N
+- 充分保留特征的信息
+- NN就是一个特征提取
+
+## PCA - 主成分分析
+
+构造一个A, b, 使得
+$$
+Y = AX + b\\
+A \sim (M \times N) \\
+X \sim (N \times 1) \\
+Y \sim (M \times  1) \\
+b \sim (M \times  1) \\
+将X从N\times1的向量转为M\times1的向量
+$$
+可以将PCA看做只有一层的, 有M个神经元的神经网络
+
+X是没有标签的, 可以使用自编码器做M -> M x N -> N x M -> M的方法来求出来A和b
+
+## PCA算法
+
+寻找使方差最大的反向, 并在该方向上投影
+
+举例: N=2, M=1, 二维坐标的点投影到一维的线上
+
+将Y = AX + b 改造, $b = -A\bar X$
+$$
+\begin{cases}
+Y = A(X - \bar X) \\
+\bar X = E(X) \\
+\bar X = \dfrac{1}{p}\sum_{p=1}^{p}X_p
+\end{cases}
+\\
+---------------\\
+\begin{align}
+Y \sim (M \times  1) \\
+A \sim (M \times N) \\
+X \sim (N \times 1) \\
+\bar X \sim (N \times  1) \\
+\end{align}\\
+---------------\\
+$$
+A写成行向量的形式,  每隔$a_i$的维度是N, 每个$a_i$是一个投影的方向
+$$
+A = 
+\left[
+\begin{matrix}
+a_1\\
+a_2\\
+\cdots\\
+a_M
+\end{matrix}
+\right]
+$$
+
+$$
+Y = 
+\left[
+\begin{matrix}
+a_1\cdot(X - \bar X)\\
+a_2\cdot(X - \bar X)\\
+\cdots\\
+a_M\cdot(X - \bar X)\\
+\end{matrix}
+\right]\\
+ a_i \sim 1 \times N\\
+ X,\bar X \sim N \times 1\\
+ 所以a_i \times (X - \bar X)是一个数字
+$$
+
+假设训练样本有${X_i}, i \in 1 \sim P$
+$$
+Y = 
+\left[
+\begin{matrix}
+a_1\cdot(X_i - \bar X)\\
+a_2\cdot(X_i - \bar X)\\
+\cdots\\
+a_M\cdot(X_i - \bar X)\\
+\end{matrix}
+\right] 
+= 
+\left[
+\begin{matrix}
+y_{i1}\\
+y_{i2}\\
+\cdots\\
+y_{iM}\\
+\end{matrix}
+\right]
+(i = 1 \sim p)
+$$
+
+
+目标最大化: $\sum_{i=1}^P(y_{i1 - \bar y_{i1}})^2$
+
+## PCA算法总结
+
+1. 求协方差矩阵$\Sigma$
+
+2. 求$\Sigma$的特征值从大到小排序($\lambda_1,\lambda_2, \lambda_3, ...$)
+
+   对应的特征向量$(a_1^T, a_2^T, a_3^T)$
+
+3. 归一化所有$a_i$, 使得$a_i a_i^T = 1$
+
+4. $$
+   A = 
+   \left[
+   \begin{matrix}
+   a_1\\
+   a_2\\
+   \cdots\\
+   a_M
+   \end{matrix}
+   \right]
+   $$
+
+5. 降维 $Y = A(X - \bar X), i \sim (1-p)$
+
+N维的矢量转为M维的矢量(M < N)
+
+SVD算法(Singalar Value Decomposition) 
+
+## PCA在人脸识别的应用
+
+与目前的DNN差距比较大, PCA相当于只有1层的神经网络
+
+$Y= A(X - \bar X)$
+
+X是128x128维的一个列向量
+
+A是(128x128, 100)的维向量
+
+Y是100维的向量
+
+采用最近邻或者SVM去识别
+
+$\bar X$ 是平均脸
+
+$a_1, a_2,..., a_m$是特征脸(128, 128) - EitenFace
+
+最大的$\lambda$是最有效的识别特征
+
+## 第二个识别试验
+
+使用WEBFACE数据, DNN最后一层产生320维的特征向量
+
+- 用320维的特征向量用KNN做识别
+- 320维数据用PCA降维到50维再做识别, 较好
+- 320维数据用PCA降维到36维再做识别, 更好
+
+# 三十九.特征选择_自适应提高
 
